@@ -1,3 +1,5 @@
+import type { IPedidoCobrado } from '../../../pedidos-cobrados/domain/entities/pedido-cobrado.entity';
+
 // Campos do CarrinhoDto.toMap() — chaves idênticas ao Flutter
 export interface ICarrinho {
   id: string;
@@ -71,5 +73,8 @@ export interface IPedido {
   enderecoCobranca?: string | null;
   dadosPedidoDeCobranca?: string | null;
   importado?: boolean | null;
-  pedidoOrigemId?: string | null;  
+  pedidoOrigemId?: string | null;
+  // Somente leitura: anexado pelo PedidosController no GET quando a cobrança tem
+  // snapshot na coleção "pedido_cobrado" (spec 001). Nunca é gravado em "pedido".
+  pedidoCobrado?: IPedidoCobrado;
 }

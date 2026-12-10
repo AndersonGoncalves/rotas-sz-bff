@@ -1,36 +1,9 @@
 import mongoose from 'mongoose';
+import { produtoSchema, tipoPagamentoSchema } from './pedido.subschemas';
 
-const produtoSchema = new mongoose.Schema(
-  {
-    id: { type: String, default: '' },
-    idProduto: { type: String, default: '' },
-    variacaoProdutoId: { type: String, default: '' },
-    servicoId: { type: String, default: '' },
-    idPedido: { type: String, default: '' },
-    codigoPedido: { type: String, default: '' },
-    codigoProduto: { type: String, default: '' },
-    descricao: { type: String, default: '' },
-    quantidade: { type: Number, default: 0 },
-    precoUnitario: { type: Number, default: 0 },
-    precoMinimo: { type: Number, default: 0 },
-    desconto: { type: Number, default: 0 },
-    devolvido: { type: Number, default: 0 },
-    devolucaoLancada: { type: Boolean, default: null },
-    situacaoRomaneio: { type: String, default: '' },
-  },
-  { _id: false },
-);
-
-const tipoPagamentoSchema = new mongoose.Schema(
-  {
-    id: { type: String, default: '' },
-    descricao: { type: String, default: '' },
-    valor: { type: Number, default: 0 },
-    quantidade: { type: Number, default: 0 },
-  },
-  { _id: false },
-);
-
+// Atenção: "pedidoCobrado" NÃO deve ser declarado aqui. Ele é anexado só na
+// resposta do GET (spec 001) e, por não existir no schema, o modo strict do
+// Mongoose descarta o campo se o app reenviá-lo num PUT/PATCH.
 const pedidoSchema = new mongoose.Schema(
   {
     _id: { type: String },
