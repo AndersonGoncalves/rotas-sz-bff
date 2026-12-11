@@ -3,10 +3,35 @@ import { BadRequestError, NotFoundError } from 'restify-errors';
 import { BaseRouter } from '../../../shared/router/base.router';
 import { IPedidoRepository } from '../domain/repositories/pedido.repository.interface';
 import { IPedido } from '../domain/entities/pedido.entity';
+import { IPedidoCobradoRepository } from '../../pedidos-cobrados/domain/repositories/pedido-cobrado.repository.interface';
 
 export class PedidosController extends BaseRouter {
-  constructor(private readonly repo: IPedidoRepository) {
+  constructor(
+    private readonly repo: IPedidoRepository,
+    private readonly pedidoCobradoRepo: IPedidoCobradoRepository,
+  ) {
     super();
+  }
+
+  // Spec 001: anexa o snapshot do pedido cobrado (coleção "pedido_cobrado") em cada
+  // pedido de cobrança, com uma única consulta por requisição. Pedidos sem
+  // dadosPedidoDeCobranca válido, ou sem snapshot, saem sem o campo.
+  private async anexarPedidosCobrados(pedidos: IPedido[]): Promise<IPedido[]> {
+    const codigo = (p: IPedido) => (p.dadosPedidoDeCobranca ?? '').trim();
+    const codigos = Array.from(
+      new Set(pedidos.map(codigo).filter((c) => c !== '' && c !== '0')),
+    );
+    if (codigos.length === 0) return pedidos;
+
+    const snapshots = await this.pedidoCobradoRepo.findByIds(codigos);
+    if (snapshots.length === 0) return pedidos;
+
+    const porCodigo = new Map(snapshots.map((s) => [s.id as string, s]));
+    for (const pedido of pedidos) {
+      const snapshot = porCodigo.get(codigo(pedido));
+      if (snapshot) pedido.pedidoCobrado = snapshot;
+    }
+    return pedidos;
   }
 
   applyRoutes(application: restify.Server): void {
@@ -19,7 +44,8 @@ export class PedidosController extends BaseRouter {
         const codigoTecnico = req.query.tecnico as string | undefined;
         const importado =
           req.query.importado !== undefined ? req.query.importado === 'true' : undefined;
-        res.json(await this.repo.findAll(month, year, day, codigoTecnico, importado));
+        const pedidos = await this.repo.findAll(month, year, day, codigoTecnico, importado);
+        res.json(await this.anexarPedidosCobrados(pedidos));
         return next();
       } catch (e) {
         return next(e);
@@ -28,7 +54,9 @@ export class PedidosController extends BaseRouter {
 
     application.get('/pedido/:id', async (req, res, next) => {
       try {
-        this.render(res, next)(await this.repo.findById(req.params.id));
+        const pedido = await this.repo.findById(req.params.id);
+        if (pedido) await this.anexarPedidosCobrados([pedido]);
+        this.render(res, next)(pedido);
       } catch (e) {
         return next(e);
       }

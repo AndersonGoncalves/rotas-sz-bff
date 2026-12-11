@@ -31,6 +31,10 @@ import { MotivoSituacaoMongooseRepository } from './src/features/motivos-situaca
 import { PedidosController } from './src/features/pedidos/presentation/pedidos.controller';
 import { PedidoMongooseRepository } from './src/features/pedidos/infra/repositories/pedido.mongoose.repository';
 
+// Pedidos cobrados (snapshot anexado ao pedido de cobrança — spec 001)
+import { PedidosCobradosController } from './src/features/pedidos-cobrados/presentation/pedidos-cobrados.controller';
+import { PedidoCobradoMongooseRepository } from './src/features/pedidos-cobrados/infra/repositories/pedido-cobrado.mongoose.repository';
+
 // Pendências
 import { PendenciasController } from './src/features/pendencias/presentation/pendencias.controller';
 import { PendenciaMongooseRepository } from './src/features/pendencias/infra/repositories/pendencia.mongoose.repository';
@@ -62,6 +66,9 @@ import { TituloMongooseRepository } from './src/features/titulos/infra/repositor
 // Composition Root — toda a injeção de dependência acontece aqui
 const server = new Server();
 
+// Uma instância compartilhada: grava via /pedido-cobrado e é lida no GET /pedido
+const pedidoCobradoRepository = new PedidoCobradoMongooseRepository();
+
 server
   .bootstrap([
     new SwaggerController(),
@@ -71,7 +78,8 @@ server
     new FuncionariosController(new FuncionarioMongooseRepository()),
     new MotivosRetornoController(new MotivoRetornoMongooseRepository()),
     new MotivosSituacaoController(new MotivoSituacaoMongooseRepository()),
-    new PedidosController(new PedidoMongooseRepository()),
+    new PedidosController(new PedidoMongooseRepository(), pedidoCobradoRepository),
+    new PedidosCobradosController(pedidoCobradoRepository),
     new PendenciasController(new PendenciaMongooseRepository()),
     new ProdutosEntregueController(new ProdutosEntregueMongooseRepository()),
     new ProdutosRecebidoController(new ProdutosRecebidoMongooseRepository()),    

@@ -17,6 +17,7 @@ export const swaggerSpec = {
     { name: 'Motivos de Retorno', description: 'Motivos de retorno de pedidos' },
     { name: 'Motivos de Situação', description: 'Motivos de situação de visitas' },
     { name: 'Pedidos', description: 'Gestão de pedidos e romaneios' },
+    { name: 'Pedidos Cobrados', description: 'Snapshot do pedido cobrado, anexado ao pedido de cobrança (spec 001). Expira 90 dias após o último envio.' },
     { name: 'Pendências', description: 'Gestão de pendências de pedidos' },
     { name: 'Produtos', description: 'Gestão de produtos' },
     { name: 'Produtos Entregue', description: 'Controle de produtos entregues' },
@@ -406,6 +407,43 @@ export const swaggerSpec = {
         tags: ['Pedidos'],
         summary: 'Remover pedido',
         parameters: [{ $ref: '#/components/parameters/id' }],
+        responses: {
+          204: { description: 'Removido com sucesso' },
+          404: { description: 'Não encontrado' },
+        },
+      },
+    },
+
+    '/pedido-cobrado/{id}': {
+      get: {
+        tags: ['Pedidos Cobrados'],
+        summary: 'Buscar o snapshot de um pedido cobrado',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'codigoExterno do pedido cobrado' }],
+        responses: {
+          200: { description: 'Snapshot encontrado', content: { 'application/json': { schema: { $ref: '#/components/schemas/PedidoCobrado' } } } },
+          404: { description: 'Não encontrado' },
+        },
+      },
+      put: {
+        tags: ['Pedidos Cobrados'],
+        summary: 'Criar ou atualizar o snapshot do pedido cobrado (upsert)',
+        description:
+          'Usado pelo SACI no "Enviar rota", antes de enviar o pedido de cobrança. Aceita o mesmo JSON de pedido que o SACI já gera; ' +
+          'campos que não pertencem ao snapshot são ignorados. Cada envio renova o prazo de expiração (TTL de 90 dias).',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'codigoExterno do pedido cobrado' }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/PedidoCobradoInput' } } },
+        },
+        responses: {
+          200: { description: 'Operação realizada com sucesso' },
+          400: { description: 'codigoExterno vazio ou "0"' },
+        },
+      },
+      delete: {
+        tags: ['Pedidos Cobrados'],
+        summary: 'Remover o snapshot de um pedido cobrado',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'codigoExterno do pedido cobrado' }],
         responses: {
           204: { description: 'Removido com sucesso' },
           404: { description: 'Não encontrado' },
@@ -1170,7 +1208,51 @@ export const swaggerSpec = {
           enderecoCobranca: { type: 'string', nullable: true },
           dadosPedidoDeCobranca: { type: 'string', nullable: true },
           importado: { type: 'boolean', nullable: true },
-          pedidoOrigemId: { type: 'string', nullable: true },          
+          pedidoOrigemId: { type: 'string', nullable: true },
+          pedidoCobrado: {
+            allOf: [{ $ref: '#/components/schemas/PedidoCobrado' }],
+            description:
+              'Somente leitura. Presente apenas em pedidos de cobrança cujo dadosPedidoDeCobranca tem snapshot na coleção pedido_cobrado. Nunca é gravado em PUT/PATCH.',
+          },
+        },
+      },
+      PedidoCobrado: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'codigoExterno do pedido cobrado' },
+          codigoExterno: { type: 'string' },
+          codigoCliente: { type: 'string' },
+          nomeCliente: { type: 'string' },
+          codigoVendedor: { type: 'string' },
+          nomeVendedor: { type: 'string' },
+          codigoTecnico: { type: 'string' },
+          nomeTecnico: { type: 'string' },
+          dataRomaneio: { type: 'string' },
+          tipoVenda: { type: 'string' },
+          prazoPagamento: { type: 'string' },
+          observacao: { type: 'string' },
+          produtos: { type: 'array', items: { $ref: '#/components/schemas/Carrinho' } },
+          tiposPagamento: { type: 'array', items: { $ref: '#/components/schemas/TipoPagamento' } },
+          atualizadoEm: { type: 'string', format: 'date-time', description: 'Data do último envio; o documento expira 90 dias depois' },
+        },
+      },
+      PedidoCobradoInput: {
+        type: 'object',
+        description: 'Mesmo formato do JSON de pedido gerado pelo SACI (TPedido.ToJSON). Só os campos abaixo são gravados.',
+        properties: {
+          codigoExterno: { type: 'string' },
+          codigoCliente: { type: 'string' },
+          nomeCliente: { type: 'string' },
+          codigoVendedor: { type: 'string' },
+          nomeVendedor: { type: 'string' },
+          codigoTecnico: { type: 'string' },
+          nomeTecnico: { type: 'string' },
+          dataRomaneio: { type: 'string' },
+          tipoVenda: { type: 'string' },
+          prazoPagamento: { type: 'string' },
+          observacao: { type: 'string' },
+          produtos: { type: 'array', items: { $ref: '#/components/schemas/Carrinho' } },
+          tiposPagamento: { type: 'array', items: { $ref: '#/components/schemas/TipoPagamento' } },
         },
       },
       PedidoInput: {
