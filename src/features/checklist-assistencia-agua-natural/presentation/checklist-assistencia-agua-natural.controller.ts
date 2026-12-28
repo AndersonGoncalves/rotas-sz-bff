@@ -80,5 +80,17 @@ export class ChecklistAssistenciaAguaNaturalController extends BaseRouter {
         return next(e);
       }
     });
+
+    // Usado pela limpeza do SACI (ExcluirDadosFirebase) — spec 002
+    application.del('/checklist_assistencia_agua_natural/:id', async (req, res, next) => {
+      try {
+        if (!(await this.repo.delete(req.params.id)))
+          return next(new NotFoundError('Checklist não encontrado'));
+        res.send(204);
+        return next();
+      } catch (e) {
+        return next(e);
+      }
+    });
   }
 }

@@ -76,6 +76,15 @@ export const swaggerSpec = {
           404: { description: 'Não encontrado' },
         },
       },
+      delete: {
+        tags: ['Checklist Assistência Água Gelada'],
+        summary: 'Remover checklist de assistência água gelada',
+        parameters: [{ $ref: '#/components/parameters/id' }],
+        responses: {
+          204: { description: 'Removido com sucesso' },
+          404: { description: 'Não encontrado' },
+        },
+      },
     },
 
     '/checklist_assistencia_agua_natural': {
@@ -125,6 +134,15 @@ export const swaggerSpec = {
         },
         responses: {
           204: { description: 'Atualizado com sucesso' },
+          404: { description: 'Não encontrado' },
+        },
+      },
+      delete: {
+        tags: ['Checklist Assistência Água Natural'],
+        summary: 'Remover checklist de assistência água natural',
+        parameters: [{ $ref: '#/components/parameters/id' }],
+        responses: {
+          204: { description: 'Removido com sucesso' },
           404: { description: 'Não encontrado' },
         },
       },
@@ -611,6 +629,15 @@ export const swaggerSpec = {
           404: { description: 'Não encontrado' },
         },
       },
+      delete: {
+        tags: ['Produtos Entregue'],
+        summary: 'Remover registro de produtos entregues',
+        parameters: [{ $ref: '#/components/parameters/id' }],
+        responses: {
+          204: { description: 'Removido com sucesso' },
+          404: { description: 'Não encontrado' },
+        },
+      },
     },
 
     '/produtos_recebido': {
@@ -657,6 +684,15 @@ export const swaggerSpec = {
         },
         responses: {
           204: { description: 'Atualizado com sucesso' },
+          404: { description: 'Não encontrado' },
+        },
+      },
+      delete: {
+        tags: ['Produtos Recebido'],
+        summary: 'Remover registro de produtos recebidos',
+        parameters: [{ $ref: '#/components/parameters/id' }],
+        responses: {
+          204: { description: 'Removido com sucesso' },
           404: { description: 'Não encontrado' },
         },
       },

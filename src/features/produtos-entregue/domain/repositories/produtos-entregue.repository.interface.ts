@@ -8,4 +8,5 @@ export interface IProdutosEntregueRepository {
     id: string,
     data: Partial<Omit<IProdutosEntregue, 'id'>>,
   ): Promise<IProdutosEntregue | null>;
+  delete(id: string): Promise<boolean>;
 }

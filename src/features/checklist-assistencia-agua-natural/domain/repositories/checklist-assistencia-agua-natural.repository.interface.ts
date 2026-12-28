@@ -10,4 +10,5 @@ export interface IChecklistAssistenciaAguaNaturalRepository {
     id: string,
     data: Partial<Omit<IChecklistAssistenciaAguaNatural, 'id'>>,
   ): Promise<IChecklistAssistenciaAguaNatural | null>;
+  delete(id: string): Promise<boolean>;
 }

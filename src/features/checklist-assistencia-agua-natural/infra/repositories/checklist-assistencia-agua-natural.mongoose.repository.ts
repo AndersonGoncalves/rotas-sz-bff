@@ -57,4 +57,8 @@ export class ChecklistAssistenciaAguaNaturalMongooseRepository implements ICheck
     });
     return doc ? this.toEntity(doc) : null;
   }
+
+  async delete(id: string): Promise<boolean> {
+    return (await ChecklistAssistenciaAguaNaturalModel.findByIdAndDelete(id)) !== null;
+  }
 }

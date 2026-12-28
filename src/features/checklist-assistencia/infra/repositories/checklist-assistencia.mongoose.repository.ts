@@ -80,4 +80,8 @@ export class ChecklistAssistenciaMongooseRepository implements IChecklistAssiste
     });
     return doc ? this.toEntity(doc) : null;
   }
+
+  async delete(id: string): Promise<boolean> {
+    return (await ChecklistAssistenciaModel.findByIdAndDelete(id)) !== null;
+  }
 }

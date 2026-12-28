@@ -8,4 +8,5 @@ export interface IChecklistAssistenciaRepository {
     id: string,
     data: Partial<Omit<IChecklistAssistencia, 'id'>>,
   ): Promise<IChecklistAssistencia | null>;
+  delete(id: string): Promise<boolean>;
 }

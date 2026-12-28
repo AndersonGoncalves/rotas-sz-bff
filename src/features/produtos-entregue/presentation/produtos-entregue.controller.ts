@@ -52,5 +52,17 @@ export class ProdutosEntregueController extends BaseRouter {
         return next(e);
       }
     });
+
+    // Usado pela limpeza do SACI (ExcluirDadosFirebase) — spec 002
+    application.del('/produtos_entregue/:id', async (req, res, next) => {
+      try {
+        if (!(await this.repo.delete(req.params.id)))
+          return next(new NotFoundError('Produtos entregue não encontrado'));
+        res.send(204);
+        return next();
+      } catch (e) {
+        return next(e);
+      }
+    });
   }
 }

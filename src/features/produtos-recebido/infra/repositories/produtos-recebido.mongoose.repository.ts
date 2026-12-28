@@ -40,4 +40,8 @@ export class ProdutosRecebidoMongooseRepository implements IProdutosRecebidoRepo
     });
     return doc ? this.toEntity(doc) : null;
   }
+
+  async delete(id: string): Promise<boolean> {
+    return (await ProdutosRecebidoModel.findByIdAndDelete(id)) !== null;
+  }
 }
